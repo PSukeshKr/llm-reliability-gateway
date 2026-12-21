@@ -114,7 +114,11 @@ def redact_text(text: str, counters: dict[str, int]) -> tuple[str, int, list[str
 
     # API keys first so alphanumeric substrings don't collide with phone/CC rules
     for label, pattern in _API_KEY_PATTERNS:
-        text = pattern.sub(lambda m, lbl=label: _replace(lbl, m.group(0)), text)
+
+        def _api_sub(match: re.Match[str], lbl: str = label) -> str:
+            return _replace(lbl, match.group(0))
+
+        text = pattern.sub(_api_sub, text)
 
     text = _EMAIL_RE.sub(lambda m: _replace("EMAIL", m.group(0)), text)
     text = _SSN_RE.sub(lambda m: _replace("SSN", m.group(0)), text)
