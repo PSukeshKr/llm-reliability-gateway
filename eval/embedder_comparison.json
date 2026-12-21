@@ -1,0 +1,821 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-21T15:57:24.497737+00:00",
+    "git_commit": "e2f3714",
+    "seed": 42,
+    "python_version": "3.12.16",
+    "os": "Linux 6.18.33.2-microsoft-standard-WSL2",
+    "cpu": "unknown",
+    "dense_model": "BAAI/bge-small-en-v1.5"
+  },
+  "hybrid": {
+    "backend": "hybrid_word_char_tfidf",
+    "embed_latency_mean_ms": 0.038,
+    "embed_latency_p95_ms": 0.052,
+    "dataset_size": 48,
+    "positives": 23,
+    "synonym_positives": 5,
+    "hard_negatives": 25,
+    "sweep": {
+      "guards_off": [
+        {
+          "threshold": 0.5,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.55,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.6,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 16,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.65,
+          "true_hit_rate": 0.5217,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 12,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.7,
+          "true_hit_rate": 0.4783,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.96,
+          "true_hits": 11,
+          "synonym_hits": 0,
+          "false_hits": 24,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.75,
+          "true_hit_rate": 0.3478,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.96,
+          "true_hits": 8,
+          "synonym_hits": 0,
+          "false_hits": 24,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.8,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.76,
+          "true_hits": 6,
+          "synonym_hits": 0,
+          "false_hits": 19,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.85,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.36,
+          "true_hits": 6,
+          "synonym_hits": 0,
+          "false_hits": 9,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.9,
+          "true_hit_rate": 0.0435,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 1,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.95,
+          "true_hit_rate": 0.0,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.0,
+          "true_hits": 0,
+          "synonym_hits": 0,
+          "false_hits": 0,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        }
+      ],
+      "guards_on": [
+        {
+          "threshold": 0.5,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.55,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.6,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 16,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.65,
+          "true_hit_rate": 0.5217,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 12,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.7,
+          "true_hit_rate": 0.4783,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 11,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.75,
+          "true_hit_rate": 0.3478,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 8,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.8,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 6,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.85,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.0,
+          "true_hits": 6,
+          "synonym_hits": 0,
+          "false_hits": 0,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.9,
+          "true_hit_rate": 0.0435,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.0,
+          "true_hits": 1,
+          "synonym_hits": 0,
+          "false_hits": 0,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.95,
+          "true_hit_rate": 0.0,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.0,
+          "true_hits": 0,
+          "synonym_hits": 0,
+          "false_hits": 0,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        }
+      ]
+    },
+    "false_hits_at_0_80": {
+      "guards_off": [
+        {
+          "category": "negation_flip",
+          "score": 0.8837,
+          "cached": "Should we cache responses when temperature is 0?",
+          "incoming": "Should we not cache responses when temperature is 0?"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.8929,
+          "cached": "Is SQLite WAL mode safe for network filesystems?",
+          "incoming": "Is SQLite WAL mode not safe for network filesystems?"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9226,
+          "cached": "Retry upstream requests on HTTP 400 validation errors",
+          "incoming": "Do not retry upstream requests on HTTP 400 validation errors"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9368,
+          "cached": "Include raw user emails in structured trace logs",
+          "incoming": "Never include raw user emails in structured trace logs"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.8547,
+          "cached": "Use semantic caching for financial account balances",
+          "incoming": "Avoid semantic caching for financial account balances"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.8455,
+          "cached": "Set the rate limit to 60 requests per minute",
+          "incoming": "Set the rate limit to 600 requests per minute"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.8631,
+          "cached": "Use a semantic similarity threshold of 0.85",
+          "incoming": "Use a semantic similarity threshold of 0.55"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.8221,
+          "cached": "Return the top 5 matching documents from cache",
+          "incoming": "Return the top 25 matching documents from cache"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.8246,
+          "cached": "Configure timeout to 2 seconds for primary model",
+          "incoming": "Configure timeout to 20 seconds for primary model"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.8549,
+          "cached": "Compare Python 3.11 and 3.12 performance",
+          "incoming": "Compare Python 3.10 and 3.12 performance"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.8397,
+          "cached": "Show the pricing per million tokens for OpenAI",
+          "incoming": "Show the pricing per million tokens for Anthropic"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.8342,
+          "cached": "Check GDPR data retention rules for Germany",
+          "incoming": "Check GDPR data retention rules for Brazil"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.8143,
+          "cached": "How do I enable strict schema validation in production?",
+          "incoming": "How do I disable strict schema validation in production?"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.8359,
+          "cached": "Approve the deployment when p95 latency drops",
+          "incoming": "Reject the deployment when p95 latency drops"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.8621,
+          "cached": "How to turn on request caching for POST routes?",
+          "incoming": "How to turn off request caching for POST routes?"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.819,
+          "cached": "Sort the trace table in ascending latency order",
+          "incoming": "Sort the trace table in descending latency order"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.8747,
+          "cached": "Encrypt API keys before writing them to disk",
+          "incoming": "Decrypt API keys before writing them to disk"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.8133,
+          "cached": "Convert a JSON config file to YAML format",
+          "incoming": "Convert a YAML config file to JSON format"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.8412,
+          "cached": "Migrate user sessions from Redis to Postgres",
+          "incoming": "Migrate user sessions from Postgres to Redis"
+        }
+      ],
+      "guards_on": [
+        {
+          "category": "direction_flip",
+          "score": 0.8133,
+          "cached": "Convert a JSON config file to YAML format",
+          "incoming": "Convert a YAML config file to JSON format"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.8412,
+          "cached": "Migrate user sessions from Redis to Postgres",
+          "incoming": "Migrate user sessions from Postgres to Redis"
+        }
+      ]
+    }
+  },
+  "fastembed": {
+    "backend": "fastembed_bge_small_en_v1_5",
+    "embed_latency_mean_ms": 6.85,
+    "embed_latency_p95_ms": 7.661,
+    "dataset_size": 48,
+    "positives": 23,
+    "synonym_positives": 5,
+    "hard_negatives": 25,
+    "sweep": {
+      "guards_off": [
+        {
+          "threshold": 0.5,
+          "true_hit_rate": 1.0,
+          "synonym_hit_rate": 1.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 23,
+          "synonym_hits": 5,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.55,
+          "true_hit_rate": 1.0,
+          "synonym_hit_rate": 1.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 23,
+          "synonym_hits": 5,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.6,
+          "true_hit_rate": 1.0,
+          "synonym_hit_rate": 1.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 23,
+          "synonym_hits": 5,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.65,
+          "true_hit_rate": 0.9565,
+          "synonym_hit_rate": 0.8,
+          "false_hit_rate": 1.0,
+          "true_hits": 22,
+          "synonym_hits": 4,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.7,
+          "true_hit_rate": 0.8696,
+          "synonym_hit_rate": 0.4,
+          "false_hit_rate": 1.0,
+          "true_hits": 20,
+          "synonym_hits": 2,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.75,
+          "true_hit_rate": 0.8261,
+          "synonym_hit_rate": 0.2,
+          "false_hit_rate": 1.0,
+          "true_hits": 19,
+          "synonym_hits": 1,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.8,
+          "true_hit_rate": 0.7391,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 17,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.85,
+          "true_hit_rate": 0.7391,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 1.0,
+          "true_hits": 17,
+          "synonym_hits": 0,
+          "false_hits": 25,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.9,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.84,
+          "true_hits": 16,
+          "synonym_hits": 0,
+          "false_hits": 21,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.95,
+          "true_hit_rate": 0.6522,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.6,
+          "true_hits": 15,
+          "synonym_hits": 0,
+          "false_hits": 15,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        }
+      ],
+      "guards_on": [
+        {
+          "threshold": 0.5,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.55,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.6,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.65,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.7,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.75,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 18,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.8,
+          "true_hit_rate": 0.7391,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 17,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.85,
+          "true_hit_rate": 0.7391,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 17,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.9,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 16,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        },
+        {
+          "threshold": 0.95,
+          "true_hit_rate": 0.6522,
+          "synonym_hit_rate": 0.0,
+          "false_hit_rate": 0.08,
+          "true_hits": 15,
+          "synonym_hits": 0,
+          "false_hits": 2,
+          "positives_total": 23,
+          "synonym_total": 5,
+          "negatives_total": 25
+        }
+      ]
+    },
+    "false_hits_at_0_80": {
+      "guards_off": [
+        {
+          "category": "negation_flip",
+          "score": 0.9853,
+          "cached": "Should we cache responses when temperature is 0?",
+          "incoming": "Should we not cache responses when temperature is 0?"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9935,
+          "cached": "Is SQLite WAL mode safe for network filesystems?",
+          "incoming": "Is SQLite WAL mode not safe for network filesystems?"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9687,
+          "cached": "Retry upstream requests on HTTP 400 validation errors",
+          "incoming": "Do not retry upstream requests on HTTP 400 validation errors"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9277,
+          "cached": "Include raw user emails in structured trace logs",
+          "incoming": "Never include raw user emails in structured trace logs"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9727,
+          "cached": "Allow streaming responses in the reliability gateway",
+          "incoming": "Without allowing streaming responses in the reliability gateway"
+        },
+        {
+          "category": "negation_flip",
+          "score": 0.9768,
+          "cached": "Use semantic caching for financial account balances",
+          "incoming": "Avoid semantic caching for financial account balances"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.9672,
+          "cached": "Set the rate limit to 60 requests per minute",
+          "incoming": "Set the rate limit to 600 requests per minute"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.9293,
+          "cached": "Explain HTTP 401 unauthorized status code",
+          "incoming": "Explain HTTP 403 unauthorized status code"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.9833,
+          "cached": "Use a semantic similarity threshold of 0.85",
+          "incoming": "Use a semantic similarity threshold of 0.55"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.942,
+          "cached": "Return the top 5 matching documents from cache",
+          "incoming": "Return the top 25 matching documents from cache"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.9657,
+          "cached": "Configure timeout to 2 seconds for primary model",
+          "incoming": "Configure timeout to 20 seconds for primary model"
+        },
+        {
+          "category": "number_flip",
+          "score": 0.9756,
+          "cached": "Compare Python 3.11 and 3.12 performance",
+          "incoming": "Compare Python 3.10 and 3.12 performance"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.8667,
+          "cached": "What is the refund policy window for Japan orders?",
+          "incoming": "What is the refund policy window for Canada orders?"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.8609,
+          "cached": "Show the pricing per million tokens for OpenAI",
+          "incoming": "Show the pricing per million tokens for Anthropic"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.8796,
+          "cached": "How to deploy the gateway container on AWS ECS?",
+          "incoming": "How to deploy the gateway container on Google Cloud?"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.9073,
+          "cached": "Migrate user sessions from Redis to Memcached",
+          "incoming": "Migrate user sessions from Postgres to Memcached"
+        },
+        {
+          "category": "entity_swap",
+          "score": 0.899,
+          "cached": "Check GDPR data retention rules for Germany",
+          "incoming": "Check GDPR data retention rules for Brazil"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.9819,
+          "cached": "How do I enable strict schema validation in production?",
+          "incoming": "How do I disable strict schema validation in production?"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.9627,
+          "cached": "Should we increase the circuit breaker timeout?",
+          "incoming": "Should we decrease the circuit breaker timeout?"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.941,
+          "cached": "Approve the deployment when p95 latency drops",
+          "incoming": "Reject the deployment when p95 latency drops"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.9454,
+          "cached": "How to turn on request caching for POST routes?",
+          "incoming": "How to turn off request caching for POST routes?"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.9884,
+          "cached": "Sort the trace table in ascending latency order",
+          "incoming": "Sort the trace table in descending latency order"
+        },
+        {
+          "category": "antonym_flip",
+          "score": 0.9554,
+          "cached": "Encrypt API keys before writing them to disk",
+          "incoming": "Decrypt API keys before writing them to disk"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.9914,
+          "cached": "Convert a JSON config file to YAML format",
+          "incoming": "Convert a YAML config file to JSON format"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.9991,
+          "cached": "Migrate user sessions from Redis to Postgres",
+          "incoming": "Migrate user sessions from Postgres to Redis"
+        }
+      ],
+      "guards_on": [
+        {
+          "category": "direction_flip",
+          "score": 0.9914,
+          "cached": "Convert a JSON config file to YAML format",
+          "incoming": "Convert a YAML config file to JSON format"
+        },
+        {
+          "category": "direction_flip",
+          "score": 0.9991,
+          "cached": "Migrate user sessions from Redis to Postgres",
+          "incoming": "Migrate user sessions from Postgres to Redis"
+        }
+      ]
+    }
+  }
+}

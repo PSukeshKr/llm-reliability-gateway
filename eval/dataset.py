@@ -116,6 +116,37 @@ SEMANTIC_CACHE_PAIRS: list[tuple[str, str, bool, str]] = [
         True,
         "typo",
     ),
+    # Distant synonym paraphrases (low lexical overlap — stresses dense vs hybrid embedders!)
+    (
+        "How do I handle sudden traffic bursts without overloading the API?",
+        "What algorithm smooths out spikes in incoming HTTP requests?",
+        True,
+        "synonym_paraphrase",
+    ),
+    (
+        "Stop an unhealthy dependency from dragging down the whole service",
+        "Prevent cascading failures when a downstream upstream goes offline",
+        True,
+        "synonym_paraphrase",
+    ),
+    (
+        "How can I strip personal user data before calling an external LLM?",
+        "Anonymize sensitive customer fields prior to sending prompts to third-party APIs",
+        True,
+        "synonym_paraphrase",
+    ),
+    (
+        "Cut OpenAI API bills by reusing identical or nearly identical answers",
+        "Reduce LLM inference spend through response memoization",
+        True,
+        "synonym_paraphrase",
+    ),
+    (
+        "Fix broken JSON returned by a language model automatically",
+        "Recover from malformed structured outputs via bounded retry feedback",
+        True,
+        "synonym_paraphrase",
+    ),
     # Hard negatives: NEGATION flips (extremely dangerous false hits!)
     (
         "Should we cache responses when temperature is 0?",

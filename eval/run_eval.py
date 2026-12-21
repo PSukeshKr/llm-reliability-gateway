@@ -40,7 +40,6 @@ from eval.dataset import (  # noqa: E402
     SEMANTIC_CACHE_PAIRS,
 )
 
-from gateway.cache import SemanticCache  # noqa: E402
 from gateway.config import Settings  # noqa: E402
 from gateway.cost import estimate_cost_usd  # noqa: E402
 from gateway.safety import redact_text, score_prompt_injection  # noqa: E402
@@ -87,6 +86,13 @@ def _cpu_name() -> str:
             if out:
                 return out
         except (OSError, subprocess.SubprocessError):
+            return platform.processor() or "unknown"
+    if platform.system() == "Linux":
+        try:
+            for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+                if line.lower().startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+        except OSError:
             return platform.processor() or "unknown"
     return platform.processor() or "unknown"
 
@@ -225,11 +231,42 @@ async def bench_overhead(mock_url: str, gw_url: str, n: int = 80) -> dict[str, A
     return results
 
 
-def eval_semantic_threshold_sweep() -> dict[str, Any]:
+def eval_semantic_threshold_sweep(
+    embedder: Any | None = None,
+    label: str = "hybrid",
+) -> dict[str, Any]:
     """Sweep similarity thresholds from 0.50 to 0.95 with and without lexical safety guards."""
+    from gateway.cache import LocalHybridEmbedder, cosine_similarity
+
+    emb = embedder if embedder is not None else LocalHybridEmbedder()
     thresholds = [round(0.50 + 0.05 * i, 2) for i in range(10)]
     positives = [p for p in SEMANTIC_CACHE_PAIRS if p[2]]
     negatives = [p for p in SEMANTIC_CACHE_PAIRS if not p[2]]
+    synonym_pos = [p for p in positives if p[3] == "synonym_paraphrase"]
+
+    # Pre-embed once per pair so dense embedders measure realistic per-query inference time
+    embed_times_ms: list[float] = []
+    pair_vectors: list[tuple[str, str, bool, str, Any, Any]] = []
+    for cached_q, new_q, should_hit, cat in SEMANTIC_CACHE_PAIRS:
+        t0 = time.perf_counter()
+        v1 = emb.embed(cached_q)
+        embed_times_ms.append((time.perf_counter() - t0) * 1000.0)
+        t1 = time.perf_counter()
+        v2 = emb.embed(new_q)
+        embed_times_ms.append((time.perf_counter() - t1) * 1000.0)
+        pair_vectors.append((cached_q, new_q, should_hit, cat, v1, v2))
+
+    # Precompute similarity + guard verdict per pair once
+    from gateway.cache import extract_semantic_features, passes_semantic_guards
+
+    scored_pairs = []
+    for cached_q, new_q, should_hit, cat, v1, v2 in pair_vectors:
+        score = round(cosine_similarity(v1, v2), 4)
+        guard_ok = passes_semantic_guards(
+            extract_semantic_features(cached_q),
+            extract_semantic_features(new_q),
+        )
+        scored_pairs.append((cached_q, new_q, should_hit, cat, score, guard_ok))
 
     sweep: dict[str, list[dict[str, Any]]] = {"guards_off": [], "guards_on": []}
     sample_false_hits: dict[str, list[dict[str, Any]]] = {"guards_off": [], "guards_on": []}
@@ -238,28 +275,21 @@ def eval_semantic_threshold_sweep() -> dict[str, Any]:
         for thr in thresholds:
             tp = 0
             fp = 0
-            for idx, (cached_q, new_q, should_hit, cat) in enumerate(SEMANTIC_CACHE_PAIRS):
-                sc = SemanticCache(threshold=thr, ttl_seconds=60, guards_enabled=guards)
-                sc.store(
-                    partition_key="eval",
-                    cache_key=f"k-{idx}",
-                    query_text=cached_q,
-                    response={"ok": True},
-                    served_model="gpt-4o-mini",
-                    prompt_tokens=20,
-                    completion_tokens=40,
-                )
-                hit = sc.lookup("eval", new_q)
-                if hit is not None:
+            syn_tp = 0
+            for cached_q, new_q, should_hit, cat, score, guard_ok in scored_pairs:
+                allowed = (not guards) or guard_ok
+                if allowed and score >= thr:
                     if should_hit:
                         tp += 1
+                        if cat == "synonym_paraphrase":
+                            syn_tp += 1
                     else:
                         fp += 1
                         if thr == 0.80:
                             sample_false_hits[mode].append(
                                 {
                                     "category": cat,
-                                    "score": hit.semantic_score,
+                                    "score": score,
                                     "cached": cached_q,
                                     "incoming": new_q,
                                 }
@@ -268,16 +298,23 @@ def eval_semantic_threshold_sweep() -> dict[str, Any]:
                 {
                     "threshold": thr,
                     "true_hit_rate": round(tp / len(positives), 4),
+                    "synonym_hit_rate": round(syn_tp / len(synonym_pos), 4) if synonym_pos else 0.0,
                     "false_hit_rate": round(fp / len(negatives), 4),
                     "true_hits": tp,
+                    "synonym_hits": syn_tp,
                     "false_hits": fp,
                     "positives_total": len(positives),
+                    "synonym_total": len(synonym_pos),
                     "negatives_total": len(negatives),
                 }
             )
     return {
+        "backend": label,
+        "embed_latency_mean_ms": round(sum(embed_times_ms) / len(embed_times_ms), 3),
+        "embed_latency_p95_ms": _pct(embed_times_ms, 95),
         "dataset_size": len(SEMANTIC_CACHE_PAIRS),
         "positives": len(positives),
+        "synonym_positives": len(synonym_pos),
         "hard_negatives": len(negatives),
         "sweep": sweep,
         "false_hits_at_0_80": sample_false_hits,
@@ -650,9 +687,54 @@ def eval_safety_audit() -> dict[str, Any]:
 
 
 def main() -> None:
-    output_path = Path(os.getenv("EVAL_OUTPUT_PATH", "eval/results.json"))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run llm-reliability-gateway eval suite.")
+    parser.add_argument(
+        "--embedder-compare",
+        action="store_true",
+        help="Run only LocalHybridEmbedder vs FastEmbedder (bge-small-en-v1.5) comparison.",
+    )
+    parser.add_argument(
+        "--output",
+        default=os.getenv("EVAL_OUTPUT_PATH", "eval/results.json"),
+        help="Output JSON path.",
+    )
+    args = parser.parse_args()
+    output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     seed = 42
+
+    if args.embedder_compare:
+        from gateway.cache import create_embedder
+
+        hybrid_res = eval_semantic_threshold_sweep(
+            embedder=create_embedder("hybrid"),
+            label="hybrid_word_char_tfidf",
+        )
+        fast_emb = create_embedder("fastembed", "BAAI/bge-small-en-v1.5")
+        # Warm-up one ONNX inference call before timing
+        fast_emb.embed("warmup query")
+        dense_res = eval_semantic_threshold_sweep(
+            embedder=fast_emb,
+            label="fastembed_bge_small_en_v1_5",
+        )
+        compare_report = {
+            "metadata": {
+                "timestamp_utc": datetime.now(UTC).isoformat(),
+                "git_commit": _git_commit(),
+                "seed": seed,
+                "python_version": platform.python_version(),
+                "os": f"{platform.system()} {platform.release()}",
+                "cpu": _cpu_name(),
+                "dense_model": "BAAI/bge-small-en-v1.5",
+            },
+            "hybrid": hybrid_res,
+            "fastembed": dense_res,
+        }
+        output_path.write_text(json.dumps(compare_report, indent=2), encoding="utf-8")
+        print(f"Wrote embedder comparison report to {output_path}")
+        return
 
     from gateway.app import create_app
 

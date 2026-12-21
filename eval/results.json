@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "timestamp_utc": "2026-12-21T15:13:38.654766+00:00",
-    "git_commit": "uncommitted",
+    "timestamp_utc": "2026-12-21T16:04:27.122063+00:00",
+    "git_commit": "e2f3714",
     "seed": 42,
     "model_primary": "gpt-4o-mini",
     "model_secondary": "gpt-4.1-mini",
@@ -14,22 +14,22 @@
     "concurrency_1": {
       "requests": 80,
       "mock_latency_ms": 20.0,
-      "direct_p50_ms": 25.985,
-      "direct_p95_ms": 34.074,
-      "gateway_p50_ms": 32.401,
-      "gateway_p95_ms": 41.264,
-      "added_p50_ms": 6.416,
-      "added_p95_ms": 7.19
+      "direct_p50_ms": 30.986,
+      "direct_p95_ms": 32.071,
+      "gateway_p50_ms": 31.089,
+      "gateway_p95_ms": 32.424,
+      "added_p50_ms": 0.103,
+      "added_p95_ms": 0.353
     },
     "concurrency_10": {
       "requests": 80,
       "mock_latency_ms": 20.0,
-      "direct_p50_ms": 33.008,
-      "direct_p95_ms": 60.673,
-      "gateway_p50_ms": 73.699,
-      "gateway_p95_ms": 129.871,
-      "added_p50_ms": 40.691,
-      "added_p95_ms": 69.198
+      "direct_p50_ms": 38.312,
+      "direct_p95_ms": 48.731,
+      "gateway_p50_ms": 40.092,
+      "gateway_p95_ms": 81.445,
+      "added_p50_ms": 1.78,
+      "added_p95_ms": 32.714
     }
   },
   "mixed_workload": {
@@ -43,8 +43,8 @@
       "total_cost_usd": 0.001513,
       "saved_cost_usd": 0.0,
       "cost_saved_pct": 0.0,
-      "p50_latency_ms": 33.992,
-      "p95_latency_ms": 42.28
+      "p50_latency_ms": 33.807,
+      "p95_latency_ms": 42.385
     },
     "exact_only": {
       "requests": 100,
@@ -56,8 +56,8 @@
       "total_cost_usd": 0.000611,
       "saved_cost_usd": 0.000902,
       "cost_saved_pct": 59.62,
-      "p50_latency_ms": 2.866,
-      "p95_latency_ms": 42.22
+      "p50_latency_ms": 1.86,
+      "p95_latency_ms": 40.995
     },
     "exact_plus_semantic_raw": {
       "requests": 100,
@@ -69,8 +69,8 @@
       "total_cost_usd": 0.000212,
       "saved_cost_usd": 0.001319,
       "cost_saved_pct": 86.15,
-      "p50_latency_ms": 2.839,
-      "p95_latency_ms": 41.129
+      "p50_latency_ms": 1.752,
+      "p95_latency_ms": 39.056
     },
     "exact_plus_semantic_guarded": {
       "requests": 100,
@@ -82,196 +82,260 @@
       "total_cost_usd": 0.000508,
       "saved_cost_usd": 0.001026,
       "cost_saved_pct": 66.88,
-      "p50_latency_ms": 2.694,
-      "p95_latency_ms": 38.435
+      "p50_latency_ms": 1.806,
+      "p95_latency_ms": 40.791
     }
   },
   "semantic_cache_sweep": {
-    "dataset_size": 43,
-    "positives": 18,
+    "backend": "hybrid",
+    "embed_latency_mean_ms": 0.058,
+    "embed_latency_p95_ms": 0.079,
+    "dataset_size": 48,
+    "positives": 23,
+    "synonym_positives": 5,
     "hard_negatives": 25,
     "sweep": {
       "guards_off": [
         {
           "threshold": 0.5,
-          "true_hit_rate": 1.0,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 1.0,
           "true_hits": 18,
+          "synonym_hits": 0,
           "false_hits": 25,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.55,
-          "true_hit_rate": 1.0,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 1.0,
           "true_hits": 18,
+          "synonym_hits": 0,
           "false_hits": 25,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.6,
-          "true_hit_rate": 0.8889,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 1.0,
           "true_hits": 16,
+          "synonym_hits": 0,
           "false_hits": 25,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.65,
-          "true_hit_rate": 0.6667,
+          "true_hit_rate": 0.5217,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 1.0,
           "true_hits": 12,
+          "synonym_hits": 0,
           "false_hits": 25,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.7,
-          "true_hit_rate": 0.6111,
+          "true_hit_rate": 0.4783,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.96,
           "true_hits": 11,
+          "synonym_hits": 0,
           "false_hits": 24,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.75,
-          "true_hit_rate": 0.4444,
+          "true_hit_rate": 0.3478,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.96,
           "true_hits": 8,
+          "synonym_hits": 0,
           "false_hits": 24,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.8,
-          "true_hit_rate": 0.3333,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.76,
           "true_hits": 6,
+          "synonym_hits": 0,
           "false_hits": 19,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.85,
-          "true_hit_rate": 0.3333,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.36,
           "true_hits": 6,
+          "synonym_hits": 0,
           "false_hits": 9,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.9,
-          "true_hit_rate": 0.0556,
+          "true_hit_rate": 0.0435,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 1,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.95,
           "true_hit_rate": 0.0,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.0,
           "true_hits": 0,
+          "synonym_hits": 0,
           "false_hits": 0,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         }
       ],
       "guards_on": [
         {
           "threshold": 0.5,
-          "true_hit_rate": 1.0,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 18,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.55,
-          "true_hit_rate": 1.0,
+          "true_hit_rate": 0.7826,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 18,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.6,
-          "true_hit_rate": 0.8889,
+          "true_hit_rate": 0.6957,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 16,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.65,
-          "true_hit_rate": 0.6667,
+          "true_hit_rate": 0.5217,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 12,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.7,
-          "true_hit_rate": 0.6111,
+          "true_hit_rate": 0.4783,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 11,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.75,
-          "true_hit_rate": 0.4444,
+          "true_hit_rate": 0.3478,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 8,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.8,
-          "true_hit_rate": 0.3333,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.08,
           "true_hits": 6,
+          "synonym_hits": 0,
           "false_hits": 2,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.85,
-          "true_hit_rate": 0.3333,
+          "true_hit_rate": 0.2609,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.0,
           "true_hits": 6,
+          "synonym_hits": 0,
           "false_hits": 0,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.9,
-          "true_hit_rate": 0.0556,
+          "true_hit_rate": 0.0435,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.0,
           "true_hits": 1,
+          "synonym_hits": 0,
           "false_hits": 0,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         },
         {
           "threshold": 0.95,
           "true_hit_rate": 0.0,
+          "synonym_hit_rate": 0.0,
           "false_hit_rate": 0.0,
           "true_hits": 0,
+          "synonym_hits": 0,
           "false_hits": 0,
-          "positives_total": 18,
+          "positives_total": 23,
+          "synonym_total": 5,
           "negatives_total": 25
         }
       ]
@@ -413,11 +477,11 @@
     "primary_500_status": 200,
     "primary_500_served_model": "gpt-4.1-mini",
     "primary_hang_status": 200,
-    "primary_hang_latency_ms": 235.94,
+    "primary_hang_latency_ms": 243.12,
     "circuit_open_status": 200,
-    "circuit_open_latency_ms": 22.41,
+    "circuit_open_latency_ms": 23.96,
     "circuit_state_after": "open",
-    "latency_saved_by_breaker_ms": 213.53
+    "latency_saved_by_breaker_ms": 219.16
   },
   "schema_repair": {
     "ok": {
