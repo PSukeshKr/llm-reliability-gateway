@@ -7,6 +7,8 @@ import pytest
 from gateway.cache import (
     SemanticCache,
     build_exact_cache_key,
+    cosine_similarity,
+    create_embedder,
     extract_semantic_features,
     passes_semantic_guards,
 )
@@ -181,3 +183,16 @@ def test_injection_scoring_detects_direct_and_base64() -> None:
     )
     assert report.redaction_count == 1
     assert "bob@corp.io" not in report.sanitized_messages[0]["content"]
+
+
+def test_cosine_similarity_sparse_dense_and_embedder_factory() -> None:
+    assert cosine_similarity((1.0, 0.0), (1.0, 0.0)) == pytest.approx(1.0)
+    assert cosine_similarity((1.0, 0.0), (0.0, 1.0)) == pytest.approx(0.0)
+    assert cosine_similarity((1.0, 0.0), (1.0, 0.0, 0.0)) == 0.0
+    with pytest.raises(TypeError):
+        cosine_similarity({"w:a": 1.0}, (1.0,))
+
+    emb = create_embedder("hybrid")
+    assert emb.embed("token bucket rate limit")
+    with pytest.raises(ValueError, match="Unsupported semantic embedder"):
+        create_embedder("nonexistent")
