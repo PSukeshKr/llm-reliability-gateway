@@ -173,10 +173,12 @@ def extract_user_query(messages: list[dict[str, Any]]) -> str:
 
 
 SparseVector = dict[str, float]
+DenseVector = tuple[float, ...]
+Vector = SparseVector | DenseVector
 
 
 class Embedder(Protocol):
-    def embed(self, text: str) -> SparseVector: ...
+    def embed(self, text: str) -> Vector: ...
 
 
 class LocalHybridEmbedder:
@@ -212,12 +214,55 @@ class LocalHybridEmbedder:
         return {k: v / norm for k, v in vec.items()}
 
 
-def cosine_similarity(a: SparseVector, b: SparseVector) -> float:
+class FastEmbedder:
+    """Dense ONNX embedding backend via fastembed (e.g., BAAI/bge-small-en-v1.5)."""
+
+    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5") -> None:
+        try:
+            from fastembed import TextEmbedding  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise RuntimeError(
+                "fastembed is not installed. Install with: pip install -e '.[dense]'"
+            ) from exc
+        self.model_name = model_name
+        self._model = TextEmbedding(model_name=model_name)
+
+    def embed(self, text: str) -> DenseVector:
+        cleaned = text.strip()
+        if not cleaned:
+            return ()
+        raw_vec = next(iter(self._model.embed([cleaned])))
+        vals = [float(x) for x in raw_vec]
+        norm = math.sqrt(sum(v * v for v in vals))
+        if norm == 0.0:
+            return ()
+        return tuple(v / norm for v in vals)
+
+
+def create_embedder(
+    backend: str = "hybrid",
+    model_name: str = "BAAI/bge-small-en-v1.5",
+) -> Embedder:
+    """Instantiate the configured semantic-cache embedder backend."""
+    if backend == "fastembed":
+        return FastEmbedder(model_name=model_name)
+    if backend == "hybrid":
+        return LocalHybridEmbedder()
+    raise ValueError(f"Unsupported semantic embedder backend: {backend}")
+
+
+def cosine_similarity(a: Vector, b: Vector) -> float:
     if not a or not b:
         return 0.0
-    if len(a) > len(b):
-        a, b = b, a
-    return sum(val * b.get(key, 0.0) for key, val in a.items())
+    if isinstance(a, dict) and isinstance(b, dict):
+        if len(a) > len(b):
+            a, b = b, a
+        return sum(val * b.get(key, 0.0) for key, val in a.items())
+    if isinstance(a, tuple) and isinstance(b, tuple):
+        if len(a) != len(b):
+            return 0.0
+        return sum(x * y for x, y in zip(a, b, strict=True))
+    raise TypeError("Cannot compute cosine similarity between sparse and dense vectors")
 
 
 @dataclass(frozen=True)
@@ -345,7 +390,7 @@ class _SemanticEntry:
     cache_key: str
     partition_key: str
     query_text: str
-    vector: SparseVector
+    vector: Vector
     features: SemanticFeatures
     response: dict[str, Any]
     served_model: str

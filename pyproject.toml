@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-reliability-gateway"
-version = "0.1.0"
+version = "0.2.0"
 description = "OpenAI-compatible LLM reliability and cost-routing gateway built to measure proxy overhead, semantic-cache false hits, fallback resilience, and schema repair trade-offs."
 readme = "README.md"
 license = "MIT"
@@ -14,6 +14,7 @@ dependencies = [
     "fastapi>=0.115.0,<1.0.0",
     "uvicorn[standard]>=0.32.0,<1.0.0",
     "httpx>=0.28.0,<1.0.0",
+    "sniffio>=1.3.1,<2.0.0",  # Avoids hot-path ImportError/stat() loop in httpcore 1.0.9
     "pydantic>=2.10.0,<3.0.0",
     "pydantic-settings>=2.6.0,<3.0.0",
     "jsonschema>=4.23.0,<5.0.0",
@@ -21,6 +22,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dense = [
+    "fastembed>=0.5.0,<1.0.0",
+]
+linux = [
+    "uvloop>=0.21.0,<1.0.0",
+]
 dev = [
     "pytest>=8.3.0,<9.0.0",
     "pytest-asyncio>=0.24.0,<1.0.0",

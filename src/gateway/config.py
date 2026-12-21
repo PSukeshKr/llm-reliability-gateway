@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     semantic_cache_threshold: float = Field(default=0.84, ge=0.0, le=1.0)
     semantic_cache_guards_enabled: bool = True
     semantic_cache_max_entries: int = Field(default=2000, ge=10, le=50_000)
+    semantic_embedder_backend: Literal["hybrid", "fastembed"] = "hybrid"
+    semantic_embedder_model: str = "BAAI/bge-small-en-v1.5"
 
     # Safety middleware (heuristic defense-in-depth, NOT prevention)
     pii_redaction_mode: Literal["redact", "audit", "off"] = "redact"

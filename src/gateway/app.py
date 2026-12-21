@@ -21,6 +21,7 @@ from gateway.cache import (
     SemanticCache,
     build_exact_cache_key,
     build_semantic_partition_key,
+    create_embedder,
     extract_user_query,
 )
 from gateway.config import Settings
@@ -131,11 +132,17 @@ def create_app(
     exact_cache = ExactCache(
         store=store, ttl_seconds=cfg.cache_ttl_seconds, redis_client=redis_client
     )
+    embedder = (
+        create_embedder(cfg.semantic_embedder_backend, cfg.semantic_embedder_model)
+        if cfg.semantic_cache_enabled
+        else None
+    )
     semantic_cache = SemanticCache(
         threshold=cfg.semantic_cache_threshold,
         ttl_seconds=cfg.cache_ttl_seconds,
         max_entries=cfg.semantic_cache_max_entries,
         guards_enabled=cfg.semantic_cache_guards_enabled,
+        embedder=embedder,
     )
     rate_limiter = TokenBucketRateLimiter(
         rpm=cfg.rate_limit_rpm,
