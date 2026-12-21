@@ -1,0 +1,60 @@
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  mock-llm:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "gateway.mock_llm:app", "--host", "0.0.0.0", "--port", "8090"]
+    environment:
+      MOCK_LATENCY_MS: "25"
+      MOCK_JITTER_MS: "5"
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  gateway:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      mock-llm:
+        condition: service_healthy
+    environment:
+      GATEWAY_HOST: "0.0.0.0"
+      GATEWAY_PORT: "8080"
+      LOG_LEVEL: "INFO"
+      PRIMARY_UPSTREAM_URL: "http://mock-llm:8090"
+      SECONDARY_UPSTREAM_URL: "http://mock-llm:8090"
+      PRIMARY_MODEL: "gpt-4o-mini"
+      SECONDARY_MODEL: "gpt-4.1-mini"
+      REDIS_URL: "redis://redis:6379/0"
+      SQLITE_PATH: "/app/data/gateway.db"
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_RPM: "120"
+      RATE_LIMIT_BURST: "20"
+      EXACT_CACHE_ENABLED: "true"
+      SEMANTIC_CACHE_ENABLED: "true"
+      SEMANTIC_CACHE_THRESHOLD: "0.85"
+      SEMANTIC_CACHE_GUARDS_ENABLED: "true"
+      PII_REDACTION_MODE: "redact"
+      INJECTION_ACTION: "flag"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - gateway_data:/app/data
+
+volumes:
+  gateway_data:
