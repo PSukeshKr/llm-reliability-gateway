@@ -68,44 +68,57 @@ python eval/run_eval.py
 
 ## Benchmarks & Evaluation
 
-Measured from [`eval/results.json`](eval/results.json) (baseline snapshot in [`eval/baseline_results.json`](eval/baseline_results.json)):
-- **Environment:** Windows 11, Python `3.12.10`, AMD Ryzen 5 7530U, `seed=42`, mock LLM base latency `20 ms` (`25 ms` mixed workload) in a separate OS subprocess.
+Measured from [`eval/results.json`](eval/results.json) (Windows 11), [`eval/embedder_comparison.json`](eval/embedder_comparison.json) (WSL2 dense vs hybrid), and [`eval/linux_bench.json`](eval/linux_bench.json) (WSL2 `asyncio` vs `uvloop`). Baseline pre-fix snapshot is in [`eval/baseline_results.json`](eval/baseline_results.json).
+- **Hardware:** AMD Ryzen 5 7530U (12 logical CPUs), Python `3.12.10` (Windows 11) / `3.12.16` (WSL2 Linux `6.18.33.2`), `seed=42`, mock LLM in a separate OS subprocess (`20 ms` base latency; `25 ms` mixed workload).
 
-### 1. Proxy Overhead (Cache Bypassed, `n=80` requests)
+### 1. Proxy Overhead — Windows 11 vs Linux (`asyncio` / `uvloop` / Multi-Worker)
 
-| Concurrency | Direct Mock p50 | Gateway p50 | Added p50 | Direct Mock p95 | Gateway p95 | Added p95 |
-|---|---:|---:|---:|---:|---:|---:|
-| `c=1` | 25.99 ms | 32.40 ms | **+6.42 ms** | 34.07 ms | 41.26 ms | **+7.19 ms** |
-| `c=10` | 33.01 ms | 73.70 ms | **+40.69 ms** | 60.67 ms | 129.87 ms | **+69.20 ms** |
+All configs bypass cache (`X-Gateway-Cache-Control: no-cache`) against a `20 ms` mock LLM subprocess (`n=80` Windows, `n=200` Linux):
+
+| Platform / Config | `c=1` Added p50 / p95 | `c=10` Added p50 / p95 | `c=10` RPS | `c=25` Added p50 / p95 | `c=25` RPS |
+|---|---:|---:|---:|---:|---:|
+| Direct Mock (Linux `uvloop` w4) | `22.01 / 22.68 ms` | `22.13 / 24.50 ms` | `438.1` | `33.60 / 75.37 ms` | `588.4` |
+| **Windows 11** (`asyncio` w1, **after `sniffio`**) | **`+0.10 / +0.35 ms`** | **`+1.78 / +32.71 ms`** | — | — | — |
+| **Linux** `asyncio` w1 | **`+1.83 / +1.87 ms`** | **`+2.35 / +6.01 ms`** | **`393.1`** | `+16.05 / +116.61 ms` | **`325.6`** |
+| **Linux** `uvloop` w1 | `+1.87 / +2.17 ms` | `+3.32 / +6.93 ms` | `372.8` | `+66.54 / +254.11 ms` | `186.6` |
+| **Linux** `uvloop` w4 | `+1.81 / +2.15 ms` | `+4.83 / +10.96 ms` | `347.7` | `+76.67 / +306.48 ms` | `169.2` |
+
+**Key finding:** Multi-worker (`uvloop_w4`) was *slower* than single-worker `asyncio_w1` at `c=25` (`169.2` vs `325.6` RPS) — 4 separate worker processes contend on the single SQLite WAL file lock during trace writes, and our `c=1`/`c=10` workload is dominated by JSON/Pydantic/regex work rather than epoll dispatch. (See the `sniffio` / `httpcore` postmortem entry below — fixing it cut `c=10` added p50 from **`40.69 ms` → `1.78 ms` on Windows** and jumped Linux gateway throughput **4.8×** from `81.9` → **`393.1` RPS**!)
 
 ### 2. Realistic Mixed Workload (100 Requests: Repeats, Paraphrases, Traps, Uniques)
 
 | Config | Exact Hits | Semantic Hits | Hit Ratio | Trap False Hits | Cost (USD) | Saved | p50 | p95 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Uncached baseline | 0 | 0 | 0.0% | 0 / 8 | `$0.001513` | 0.0% | 33.99 ms | 42.28 ms |
-| Exact cache only | 60 | 0 | 60.0% | 0 / 8 | `$0.000611` | **59.62%** | 2.87 ms | 42.22 ms |
-| Exact + Semantic (raw cosine, `0.72`) | 44 | 42 | 86.0% | **8 / 8** | `$0.000212` | 86.15% | 2.84 ms | 41.13 ms |
-| Exact + Semantic (**guarded**, `0.72`) | 48 | 19 | **67.0%** | **0 / 8** | `$0.000508` | **66.88%** | 2.69 ms | 38.44 ms |
+| Uncached baseline | 0 | 0 | 0.0% | 0 / 8 | `$0.001513` | 0.0% | 33.81 ms | 42.39 ms |
+| Exact cache only | 60 | 0 | 60.0% | 0 / 8 | `$0.000611` | **59.62%** | 1.86 ms | 41.00 ms |
+| Exact + Semantic (raw cosine, `0.72`) | 44 | 42 | 86.0% | **8 / 8** | `$0.000212` | 86.15% | 1.75 ms | 39.06 ms |
+| Exact + Semantic (**guarded**, `0.72`) | 48 | 19 | **67.0%** | **0 / 8** | `$0.000508` | **66.88%** | 1.81 ms | 40.79 ms |
 
 **Takeaway:** Naive semantic caching looks great on hit ratio (`86%`) until you count false hits—it poisoned **100% (8/8)** of negation/number/entity/antonym traps. Adding lexical safety guards gives up hit ratio (`86% -> 67%`) to eliminate those traps on this workload while still beating exact-only by `+7.3` percentage points of cost savings.
 
-### 3. Semantic Cache Threshold Sweep (18 Paraphrases vs 25 Hard Negatives)
+### 3. Semantic Cache: `LocalHybridEmbedder` vs `FastEmbedder` (`BAAI/bge-small-en-v1.5`)
 
-| Threshold | True-Hit Rate | False-Hit Rate (Guards OFF) | False-Hit Rate (Guards ON) |
-|---:|---:|---:|---:|
-| `0.50` | 100.0% (18/18) | 100.0% (25/25) | 8.0% (2/25) |
-| `0.60` | 88.9% (16/18) | 100.0% (25/25) | 8.0% (2/25) |
-| `0.70` | 61.1% (11/18) | 96.0% (24/25) | 8.0% (2/25) |
-| `0.75` | 44.4% (8/18) | 96.0% (24/25) | 8.0% (2/25) |
-| `0.80` | 33.3% (6/18) | **76.0% (19/25)** | **8.0% (2/25)** |
-| `0.85` | 33.3% (6/18) | **36.0% (9/25)** | **0.0% (0/25)** |
-| `0.90` | 5.6% (1/18) | 8.0% (2/25) | 0.0% (0/25) |
+48 labeled pairs: `23` positives (`18` lexical/typo paraphrases + `5` distant synonym paraphrases) vs `25` hard negatives (negation, number, entity, antonym, direction flips). Measured in WSL2 Linux ([`eval/embedder_comparison.json`](eval/embedder_comparison.json)):
 
-The **2 false hits that still slipped past guards at `0.80`** are both **order/direction inversions**:
-- `"Convert a JSON config file to YAML format"` vs `"Convert a YAML config file to JSON format"` (score `0.8133`)
-- `"Migrate user sessions from Redis to Postgres"` vs `"Migrate user sessions from Postgres to Redis"` (score `0.8412`)
+| Metric | `LocalHybridEmbedder` (TF-IDF) | `FastEmbedder` (`bge-small-en-v1.5` ONNX) |
+|---|---:|---:|
+| Embed latency (mean / p95) | **`0.038 ms / 0.052 ms`** | `6.850 ms / 7.661 ms` (**180× slower**) |
+| **Guards OFF** — False-Hit Rate @ `0.85` | `36.0%` (9/25) | **`100.0%` (25/25)** |
+| **Guards OFF** — False-Hit Rate @ `0.90` | `8.0%` (2/25) | **`84.0%` (21/25)** |
+| **Guards OFF** — False-Hit Rate @ `0.95` | `0.0%` (0/25) | **`60.0%` (15/25)** |
+| **Guards ON** — True-Hit Rate @ `0.70` | `47.8%` (11/23) | **`78.3%` (18/23)** |
+| **Guards ON** — True-Hit Rate @ `0.85` | `26.1%` (6/23) | **`73.9%` (17/23)** |
+| **Guards ON** — False-Hit Rate @ `0.85` | **`0.0%` (0/25)** | `8.0%` (2/25) |
+| Synonym recall @ `0.65` (OFF / ON) | `0.0% / 0.0%` | `80.0% / 0.0%` (entity guard blocked acronym diffs) |
 
-Bag-of-n-grams + token-set guards cannot distinguish swapped source/target roles reliably.
+**The surprising finding:** Swapping TF-IDF for a real dense transformer embedder **made unguarded false hits dramatically worse**:
+- `"Is SQLite WAL mode safe for network filesystems?"` vs `"...not safe..."` → **`0.9935`** cosine similarity!
+- `"Migrate user sessions from Redis to Postgres"` vs `"...Postgres to Redis"` → **`0.9991`** cosine similarity!
+- `"Convert a JSON config file to YAML format"` vs `"...YAML to JSON"` → **`0.9914`** cosine similarity!
+- `"Sort the trace table in ascending latency order"` vs `"...descending..."` → **`0.9884`** cosine similarity!
+- `"Use a semantic similarity threshold of 0.85"` vs `"...of 0.55"` → **`0.9833`** cosine similarity!
+
+**No cosine threshold alone can make semantic caching safe** when direction flips score `0.9991`. The best operating point in this benchmark is **dense embeddings *paired with* lexical safety guards** (`73.9%` true-hit rate @ `0.85`, `8.0%` FHR vs `100.0%` FHR unguarded)—and for zero-cost/sub-millisecond local runs, `LocalHybridEmbedder` stays the default (`0.038 ms`, `0.0%` FHR @ `0.85` with guards).
 
 ### 4. Failure Injection & Circuit Breaker
 
@@ -152,8 +165,11 @@ Running `eval/run_eval.py` against the first implementation exposed four real is
 | Multi-step repair loop stuck at retry 1 | `flaky_two_repairs` -> `502` | `build_repair_messages` reset to `original_messages`, discarding prior repair turns | Carry accumulated repair history -> **`200 repaired_via_retry`** |
 | Excessive repair prompt token bloat | `128` tokens (`4.57x`) per 1-retry repair | Re-sending full JSON schema in prose alongside `response_format` | Send concise validator error + required keys -> **`96` tokens (`3.43x`, `-25%`)** |
 | Antonym traps slipping past guards | `17.4%` FHR @ `0.80` (`4/23`) | No polarity check for `enable/disable`, `encrypt/decrypt`, `ascending/descending` | Added compact antonym-pair guard -> **`8.0%` FHR @ `0.80` (`0%` @ `0.85`)** |
+| **Hidden `httpcore` hot-path `stat()` storm** | Linux `c=10` `81.9` RPS (`400 ms` p95); Win `c=10` `+40.69 ms` p50 | `cProfile` showed `77%` of CPU (`247 / 354 ms`) spent in `posix.stat` via `import sniffio` inside `httpcore 1.0.9` on every lock call when `sniffio` wasn't installed | Added `sniffio>=1.3.1` to deps -> Linux `c=10` **`393.1` RPS (`+2.35 ms` p50, 4.8× faster)**; Win `c=10` **`+1.78 ms` p50 (22.9× faster)** |
 
-**What remained slow (honest finding):** Moving SQLite trace writes to a batched background queue removed event-loop commit stalls, but `c=10` loopback overhead on Windows stayed high (`+69.20 ms` p95 vs `+7.19 ms` at `c=1`). Single-worker Python `uvicorn` + `httpx` double-hop queuing and Windows ~15.6 ms timer tick granularity dominate concurrent tail latency (even direct mock p95 nearly doubled from `34.07 ms` to `60.67 ms` at `c=10`). Production throughput requires Linux (`uvloop`), multiple worker processes, and reusing a long-lived `ModelRouter` instance per app.
+**Lesson from the `httpcore` bug:** Our first guess blamed Windows timer granularity and Python's event loop. Only running `cProfile` + comparing raw keep-alive sockets (`3,006–5,923` RPS) against `httpx.AsyncClient` (`66–180` RPS) exposed the real root cause. Upstream note: caching `sniffio` at module import time in `encode/httpcore` (just like `anyio`/`trio` already are) fixes this for everyone without requiring `sniffio`.
+
+**What remains slow (honest finding):** Multi-worker `uvicorn --workers 4` regresses slightly at `c=25` (`169.2` RPS vs `325.6` RPS on `asyncio_w1`) because 4 processes contend on the single SQLite WAL file lock during trace writes; switching trace persistence to Postgres/ClickHouse or a dedicated log shipper solves multi-worker scaling.
 
 ---
 
