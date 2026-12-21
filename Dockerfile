@@ -1,4 +1,4 @@
-FROM python:3.12.10-slim AS builder
+FROM python:3.15.2-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -10,7 +10,7 @@ COPY src ./src
 RUN python -m pip install --upgrade pip==26.3.1 \
     && python -m pip wheel --wheel-dir /wheels .
 
-FROM python:3.12.10-slim AS runtime
+FROM python:3.15.2-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
